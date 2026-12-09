@@ -505,7 +505,7 @@ function startShared(){var seen={},names=COLS.concat(['cash']);
   if(RT.ready){try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){}sync();later()}
  },function(e){if(!RT.errw){RT.errw=true;toast('Mất kết nối dữ liệu dùng chung, tạm lưu trên máy này')}})})}
 /* ===== Supabase: đăng nhập thật + dữ liệu dùng chung ===== */
-var SB_URL='https://lkfkqbypsrmxowxjpnxn.supabase.co',SB_KEY='GIỮ NGUYÊN KEY HIỆN TẠI';/* dán URL và anon key của dự án Supabase; key này công khai, an toàn nhờ RLS trong supabase-setup.sql */
+var SB_URL='https://lkfkqbypsrmxowxjpnxn.supabase.co',SB_KEY='sb_publishable_q1J7t7glkAqn5r465mXeFw_iE9s_DSc';/* dán URL và anon key của dự án Supabase; key này công khai, an toàn nhờ RLS trong supabase-setup.sql */
 var SB=null;
 function chk(r){if(r.error){var e=new Error(r.error.message);e.code=r.error.code==='42501'?'invalid_argument':r.error.code;throw e}return r}
 function sbDB(){return{doc:function(p){var a=p.split('/'),c=a[0],id=a.slice(1).join('/');return{
