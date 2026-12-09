@@ -517,7 +517,7 @@ function sbDB(){return{doc:function(p){var a=p.split('/'),c=a[0],id=a.slice(1).j
 function amsg(t){var e=$('#am');if(e)e.textContent=t}
 function authUI(note){var s=RT.su;$('#auth').style.display='flex';$('#auth').innerHTML='<div class="ac"><b style="font-size:22px">Nước Mắm Nam Ô</b><div class="mut" style="margin-bottom:14px">Hộ KD Trần Thị Thẩm</div><label>Email</label><input id="ae" type="email" autocomplete="username"><label>Mật khẩu'+(s?' (tối thiểu 8 ký tự)':'')+'</label><input id="ap" type="password" autocomplete="'+(s?'new':'current')+'-password"><div id="am" class="mut" style="min-height:22px;margin:8px 0">'+esc(note||'')+'</div><button class="big" data-a="'+(s?'su':'li')+'">'+(s?'Đăng ký':'Đăng nhập')+'</button><p class="mut" style="text-align:center"><a href="#" data-a="sw">'+(s?'Đã có tài khoản? Đăng nhập':'Chưa có tài khoản? Đăng ký')+'</a> · <a href="#" data-a="fp">Quên mật khẩu</a></p></div>'}
 function authBox(h){$('#auth').style.display='flex';$('#auth').innerHTML='<div class="ac">'+h+'</div>'}
-function gate(ses){if(!ses){RT.gating=0;authUI();return}if(RT.gating)return;RT.gating=1;
+function gate(ses){if(!ses){RT.gating=0;authUI(RT.urlErr?'Liên kết đã hết hạn hoặc đã dùng. Hãy yêu cầu gửi lại email.':'');return}if(RT.gating)return;RT.gating=1;
  SB.from('members').select('role').eq('user_id',ses.user.id).maybeSingle().then(function(r){var role=r.data&&r.data.role;
   if(r.error||!role){RT.gating=0;authBox('<b>Không đọc được tài khoản</b><p class="mut">Kiểm tra kết nối mạng và đã chạy supabase-setup.sql chưa.</p><button class="gh" data-a="out">Đăng xuất</button>');return}
   if(role==='pending'){RT.gating=0;authBox('<b>Chờ duyệt</b><p>Tài khoản '+esc(ses.user.email)+' đã đăng ký. Hãy báo chủ cửa hàng cấp quyền, rồi tải lại trang.</p><button class="gh" data-a="out">Đăng xuất</button>');return}
@@ -526,7 +526,7 @@ A.sw=function(i,t,e){e&&e.preventDefault();RT.su=!RT.su;authUI()};
 A.li=function(){var e=$('#ae').value.trim(),p=$('#ap').value;if(!/^\S+@\S+\.\S+$/.test(e)||!p){amsg('Nhập email và mật khẩu hợp lệ');return}amsg('Đang đăng nhập…');
  SB.auth.signInWithPassword({email:e,password:p}).then(function(r){if(r.error)amsg(/invalid/i.test(r.error.message)?'Sai email hoặc mật khẩu':/confirm/i.test(r.error.message)?'Email chưa được xác nhận, hãy kiểm tra hộp thư':'Lỗi: '+r.error.message)})};
 A.su=function(){var e=$('#ae').value.trim(),p=$('#ap').value;if(!/^\S+@\S+\.\S+$/.test(e)){amsg('Email không hợp lệ');return}if(p.length<8){amsg('Mật khẩu tối thiểu 8 ký tự');return}amsg('Đang đăng ký…');
- SB.auth.signUp({email:e,password:p}).then(function(r){if(r.error)amsg(/registered/i.test(r.error.message)?'Email này đã đăng ký, hãy đăng nhập':'Lỗi: '+r.error.message);else if(!r.data.session)amsg('Đã gửi email xác nhận. Bấm liên kết trong email rồi quay lại đăng nhập.')})};
+ SB.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){if(r.error)amsg(/registered/i.test(r.error.message)?'Email này đã đăng ký, hãy đăng nhập':'Lỗi: '+r.error.message);else if(!r.data.session)amsg('Đã gửi email xác nhận. Bấm liên kết trong email rồi quay lại đăng nhập.')})};
 A.fp=function(i,t,e){e&&e.preventDefault();var m=$('#ae').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){amsg('Nhập email ở ô trên trước');return}
  SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname}).then(function(r){amsg(r.error?'Chưa gửi được, thử lại sau':'Đã gửi email đặt lại mật khẩu')})};
 A.np=function(){var p=$('#ap').value;if(p.length<8){amsg('Mật khẩu tối thiểu 8 ký tự');return}SB.auth.updateUser({password:p}).then(function(r){if(r.error)amsg('Lỗi: '+r.error.message);else location.href=location.origin+location.pathname})};
@@ -535,7 +535,10 @@ A.rl=function(i){var m=(RT.mlist||[])[+i],v=$('#rl'+i).value;if(!m||!RT.me||!RT.
 if(/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SB_URL)&&SB_KEY.length>20){
  if(!window.supabase)toast('Không tải được thư viện Supabase, đang dùng riêng trên máy này');
  else{SB=supabase.createClient(SB_URL,SB_KEY);authBox('Đang tải…');
-  SB.auth.onAuthStateChange(function(ev,ses){if(ev==='PASSWORD_RECOVERY'){authBox('<b>Đặt mật khẩu mới</b><input id="ap" type="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự"><div id="am" class="mut" style="min-height:22px;margin:8px 0"></div><button class="big" data-a="np">Lưu mật khẩu</button>')}else if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')gate(ses)})}}
+  RT.rec=/type=recovery/.test(location.hash+location.search);RT.urlErr=/error_code|error_description/.test(location.hash+location.search);
+  function recUI(){RT.rec=1;authBox('<b>Đặt mật khẩu mới</b><input id="ap" type="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự"><div id="am" class="mut" style="min-height:22px;margin:8px 0"></div><button class="big" data-a="np">Lưu mật khẩu</button>')}
+  if(RT.rec)recUI();
+  SB.auth.onAuthStateChange(function(ev,ses){if(ev==='PASSWORD_RECOVERY'||RT.rec){if(!$('#ap')||ev==='PASSWORD_RECOVERY')recUI()}else if(ev==='SIGNED_IN'||ev==='INITIAL_SESSION')gate(ses)})}}
 R();
 })();
 </script>
